@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tin Pan - Sheriff's Phishing Posse</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f4efe6;
+  --card: #fffaf2;
+  --accent: #7b3f00;
+  --danger: #b22222;
+  --safe: #2e8b57;
+  --text: #2b2b2b;
+  --shadow: rgba(0,0,0,0.15);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  text-align: center;
+  padding: 2rem 1rem 1rem 1rem;
+}
+
+header h1 {
+  font-family: "Special Elite", cursive;
+  font-size: 2.5rem;
+  margin: 0;
+  color: var(--accent);
+}
+
+header p {
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  opacity: 0.8;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 2rem 1rem;
+}
+
+.scan-box {
+  background: var(--card);
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 10px 20px var(--shadow);
+}
+
+.input-group {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+input[type="text"] {
+  flex: 1;
+  padding: 1rem;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: 2px solid #ddd;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+input[type="text"]:focus {
+  border-color: var(--accent);
+}
+
+button {
+  padding: 1rem 1.5rem;
+  font-weight: 600;
+  font-size: 1rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--accent);
+  color: white;
+  transition: 0.2s ease;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.results {
+  margin-top: 2rem;
+  display: none;
+}
+
+.poster {
+  background: #fff8dc;
+  border: 4px solid var(--accent);
+  padding: 2rem;
+  border-radius: 10px;
+  text-align: center;
+  font-family: "Special Elite", cursive;
+  box-shadow: 0 8px 16px var(--shadow);
+}
+
+.poster h2 {
+  margin-top: 0;
+  font-size: 2rem;
+  color: var(--danger);
+}
+
+.risk-score {
+  font-size: 1.5rem;
+  margin: 1rem 0;
+}
+
+.attack-chain {
+  margin-top: 2rem;
+  background: var(--card);
+  padding: 1.5rem;
+  border-radius: 10px;
+  box-shadow: 0 6px 14px var(--shadow);
+}
+
+.attack-chain h3 {
+  margin-top: 0;
+}
+
+.chain-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.step {
+  padding: 0.75rem 1rem;
+  background: #f9f2e7;
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+}
+
+.footer-note {
+  margin-top: 2rem;
+  font-size: 0.9rem;
+  opacity: 0.7;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .input-group {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>TinPan — Sheriff's Phishing Posse</h1>
+  <p>Protecting the town from digital outlaws.</p>
+</header>
+
+<div class="container">
+  <div class="scan-box">
+    <div class="input-group">
+      <input type="text" id="urlInput" placeholder="Paste suspicious URL here..." />
+      <button onclick="scanURL()">Scan for Outlaws</button>
+    </div>
+
+    <div class="results" id="results">
+      <div class="poster">
+        <h2>⚠ WANTED: Digital Outlaw</h2>
+        <div class="risk-score" id="riskScore"></div>
+        <div id="analysisText"></div>
+      </div>
+
+      <div class="attack-chain" id="attackChainSection" style="display:none;">
+  <h3>What Happens If You Click?</h3>
+  <div class="chain-steps" id="chainSteps"></div>
+</div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    This is a simulation for educational purposes. No real malicious code is executed.
+  </div>
+</div>
+
+<script>
+async function scanURL() {
+  const url = document.getElementById("urlInput").value;
+  const results = document.getElementById("results");
+  const riskScore = document.getElementById("riskScore");
+  const analysisText = document.getElementById("analysisText");
+  const attackChainSection = document.getElementById("attackChainSection");
+  const chainSteps = document.getElementById("chainSteps");
+
+  if (!url) {
+    alert("Please enter a URL to scan.");
+    return;
+  }
+
+  try {
+    const response = await fetch("/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: url })
+    });
+
+    const data = await response.json();
+
+    riskScore.innerHTML = "Bounty Level: " + data.score + "% Suspicious";
+    analysisText.innerHTML = data.message;
+
+    chainSteps.innerHTML = "";
+
+    if (data.attack_chain && data.attack_chain.length > 0) {
+      data.attack_chain.forEach((step, index) => {
+        const div = document.createElement("div");
+        div.className = "step";
+        div.textContent = `${index + 1}️⃣ ${step}`;
+        chainSteps.appendChild(div);
+      });
+
+      attackChainSection.style.display = "block";
+    } else {
+      attackChainSection.style.display = "none";
+    }
+
+    results.style.display = "block";
+
+  } catch (error) {
+    alert("Server error. The sheriff's office is temporarily closed.");
+  }
+}
+
+</script>
+
+</body>
+</html>
